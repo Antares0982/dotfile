@@ -24,6 +24,11 @@ let
         let
           proxy = c.antares.proxy;
           settings = c.antares.mihomo.settings;
+          daemon = if darwin then c.launchd.daemons.nix-daemon else c.systemd.services.nix-daemon;
+          globalEnv =
+            c.environment.variables
+            // daemon.environment
+            // (c.home-manager.users.antares.home.sessionVariables or { });
           baseDns = (builtins.fromJSON (builtins.readFile ../resource/mihomo-base.json)).dns;
           inside =
             !(lib.elem host [
@@ -41,6 +46,9 @@ let
         && proxy.insideGFW == inside
         && proxy.lan == lan
         && settings.tun.enable == inside
+        && lib.all (key: builtins.match "(https?|all|no)_proxy" (lib.toLower key) == null) (
+          builtins.attrNames globalEnv
+        )
         && (settings.tun.auto-redirect or false) == (inside && host != "wsl" && host != "sz" && !darwin)
         && settings.allow-lan == lan
         && settings.ipv6

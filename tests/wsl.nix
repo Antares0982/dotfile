@@ -11,7 +11,6 @@
       in
       c.antares.proxy.httpUrl == "http://127.0.0.2:1081"
       && c.antares.proxy.socksUrl == "socks5h://127.0.0.2:1081"
-      && c.systemd.services.nix-daemon.environment.https_proxy == c.antares.proxy.httpUrl
       && c.systemd.services.mihomo.environment.MIHOMO_CLIENT_ADDRESS == "127.0.0.2"
       && c.systemd.services.mihomo-config.environment.MIHOMO_CLIENT_ADDRESS == "127.0.0.2"
       && c.systemd.services.mihomo-loopback.requiredBy == [ "mihomo.service" ]

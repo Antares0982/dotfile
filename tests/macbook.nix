@@ -32,7 +32,6 @@
       && c.age.secrets.mihomoSubscription.group == "staff"
       && c.age.secrets.mihomoSubscription.mode == "0400"
       && c.age.identityPaths == [ "/etc/ssh/ssh_host_ed25519_key" ]
-      && c.environment.variables.http_proxy == c.launchd.daemons.nix-daemon.environment.http_proxy
       && c.antares.proxy.socksUrl == "socks5h://127.0.0.1:1081";
   }
   {

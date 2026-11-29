@@ -12,7 +12,6 @@
     ./packages.nix
     ../modules/openai.nix
     ../modules/proxy.nix
-    ./proxy.nix
     ./stdenv.nix
     ./mihomo.nix
     ../common/zsh.nix

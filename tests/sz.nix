@@ -85,13 +85,7 @@
       && c.systemd.services.mihomo.serviceConfig.DynamicUser
       && c.age.secrets.mihomoSubscription.owner == "root"
       && c.age.secrets.mihomoSubscription.mode == "0400"
-      && lib.any (p: lib.getName p == "mihomo-tools") c.environment.systemPackages
-      && c.environment.variables.http_proxy == "http://127.0.0.1:1081"
-      && c.environment.variables.HTTPS_PROXY == c.environment.variables.http_proxy
-      && c.environment.variables.ALL_PROXY == "socks5h://127.0.0.1:1081"
-      && c.environment.variables.NO_PROXY == "localhost,127.0.0.1,::1"
-      && c.systemd.services.nix-daemon.environment.http_proxy == c.environment.variables.http_proxy
-      && c.systemd.services.nix-daemon.environment.ALL_PROXY == c.environment.variables.ALL_PROXY;
+      && lib.any (p: lib.getName p == "mihomo-tools") c.environment.systemPackages;
   }
   {
     name = "proxy-off";

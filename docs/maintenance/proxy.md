@@ -12,8 +12,9 @@ Set the three host options under `antares.proxy`. All default to false.
 | HK | yes | no | no |
 
 `enable` owns the service, subscription, clients and listeners. `insideGFW`
-enables dual-stack TUN, system DNS and fail-closed egress. These hosts also
-export the local proxy environment. HK applications opt in explicitly.
+enables dual-stack TUN, system DNS and fail-closed egress. Shells and the
+Nix daemon on TUN hosts use system routing without global proxy variables.
+Services can still select a proxy listener explicitly, including on HK.
 `lan` enables the authenticated WebUI and shares proxy listeners with the
 home IPv4 network. Preserve GZ for historical evaluation only.
 
@@ -131,7 +132,7 @@ Linux processes. Windows clients can opt into port 1081.
 
 WSL sets `antares.proxy.clientAddress = "127.0.0.2"`. Mirrored networking can
 route `127.0.0.1` TCP/UDP through Windows' `loopback0` before Linux's local table.
-The client address drives shell/Nix daemon URLs, API clients (including systemd
+The client address drives explicit proxy URLs, API clients (including systemd
 readiness), clashtui and the private bandwidth listener. `mihomo-loopback`
 assigns this alternate address as a `/32` on `lo` before Mihomo starts, so the
 kernel also chooses `.2` as the connection source. Without that address, replies
@@ -155,7 +156,7 @@ curl.exe --noproxy no-match.invalid --proxy http://127.0.0.1:1081 -I https://exa
 ```
 
 When WSL provides the Windows proxy, prefer `[wsl2] autoProxy=false` in the
-Windows user's `.wslconfig`: Nix already configures Linux's proxy, and importing
+Windows user's `.wslconfig`: Linux processes already use the local TUN, and importing
 Windows' `.1` proxy back into WSL can give applications the wrong endpoint.
 Keep `networkingMode=mirrored`. These Windows settings require a later WSL
 restart to apply; do not interrupt a live repair with `wsl --shutdown`.

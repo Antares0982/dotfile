@@ -165,7 +165,7 @@ select the services deployed on each host.
 - QQ relay and QQ Codex require NapCat. Alice can use the agent file exchange when enabled.
 - Web features require nginx; configured certificates require ACME.
 - Blog metrics require MySQL. The host ties MySQL backup activation to MySQL.
-- The local proxy environment requires Mihomo. Its provider updates subscriptions.
+- Mihomo updates its subscriptions. TUN hosts use system routing for shells and Nix.
   Desktop autostart owns only repository updates and existing desktop housekeeping.
 - Mihomo shares routing configuration across NixOS and Darwin. Darwin owns
   its launchd supervisor and PF anchor. HK/SZ use `antares.proxy.lan = false` and keep all
