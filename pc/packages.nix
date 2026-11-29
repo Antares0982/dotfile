@@ -3,7 +3,6 @@
   lib,
   pkgs,
   inputs,
-  blender-mcp,
   ...
 }:
 let
@@ -18,7 +17,7 @@ in
     android-tools
     aria2
     blender
-    blender-mcp
+    localPackages.blender-mcp
     cheat
     clang-tools
     cmake

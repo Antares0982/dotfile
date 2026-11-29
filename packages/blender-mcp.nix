@@ -22,10 +22,10 @@ python3Packages.buildPythonApplication rec {
     with python3Packages;
     [
       docutils
-      mcp
+      mcp_1
       pyyaml
     ]
-    ++ python3Packages.mcp.optional-dependencies.cli;
+    ++ python3Packages.mcp_1.optional-dependencies.cli;
 
   postInstall = ''
     mkdir -p "$out/share/blender-mcp"

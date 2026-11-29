@@ -47,11 +47,6 @@ in
   home-manager.users.antares.programs.yazi.enable = true;
   imports = [ ../../pc ];
   _module.args = {
-    # Blender MCP requires MCP SDK 1.x.
-    blender-mcp =
-      (import ../../packages {
-        pkgs = inputs.nixpkgs-old.legacyPackages.${system};
-      }).blender-mcp;
     mcp-nixos = inputs.mcp-nixos.packages.${system}.default;
     we-layerd = inputs.we-layerd.packages.${system}.default.override {
       cudaSupport = true;
