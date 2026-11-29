@@ -14,7 +14,6 @@ let
     "cn"
     "private"
     "apple-cn"
-    "google-cn"
     "tld-cn"
     "category-games@cn"
     "category-ads-all"
@@ -22,6 +21,7 @@ let
     "telegram"
     "netflix"
     "youtube"
+    "google"
     "dlsite"
     "steam"
   ];
@@ -91,11 +91,11 @@ let
       "RULE-SET,private,DIRECT"
       "DOMAIN-SUFFIX,steamcommunity.com,Steam"
       "RULE-SET,steam,DIRECT"
+      "RULE-SET,google,Google"
     ]
     ++ map (name: "RULE-SET,${name},国内") [
       "cn"
       "apple-cn"
-      "google-cn"
       "tld-cn"
       "category-games@cn"
     ]
@@ -140,6 +140,7 @@ let
     (selectGroup "YouTube" allChoices)
     (selectGroup "DLsite" allChoices)
     (selectGroup "Steam" (moveFirst "HK" allChoices))
+    (selectGroup "Google" allChoices)
     (selectGroup "国内" ([ "DIRECT" ] ++ choices))
     (regionGroup "JP" "(?i)Japan|日本|🇯🇵|\\bJP\\b")
     (regionGroup "HK" "(?i)HongKong|香港|🇭🇰|\\bHK\\b")
