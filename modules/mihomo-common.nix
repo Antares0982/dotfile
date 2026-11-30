@@ -24,6 +24,7 @@ let
     "google"
     "dlsite"
     "steam"
+    "nixos"
   ];
   provider = kind: name: {
     type = "http";
@@ -88,6 +89,7 @@ let
       "RULE-SET,netflix-ip,Netflix,no-resolve"
       "RULE-SET,youtube,YouTube"
       "RULE-SET,dlsite,DLsite"
+      "RULE-SET,nixos,NixOS"
       "RULE-SET,private,DIRECT"
       "DOMAIN-SUFFIX,steamcommunity.com,Steam"
       "RULE-SET,steam,DIRECT"
@@ -140,6 +142,7 @@ let
     (selectGroup "YouTube" allChoices)
     (selectGroup "DLsite" allChoices)
     (selectGroup "Steam" (moveFirst "HK" allChoices))
+    (selectGroup "NixOS" (moveFirst "HK" allChoices))
     (selectGroup "Google" allChoices)
     (selectGroup "国内" ([ "DIRECT" ] ++ choices))
     (regionGroup "JP" "(?i)Japan|日本|🇯🇵|\\bJP\\b")
