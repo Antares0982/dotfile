@@ -10,7 +10,7 @@ DynamicUser=yes
 StateDirectory=qq-gemini-data
 StateDirectoryMode=0700
 WorkingDirectory=/var/lib/qq-gemini-trial/app
-Environment=PATH=/run/current-system/sw/bin:/run/wrappers/bin PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=Asia/Shanghai
+Environment=PATH=/run/current-system/sw/bin:/run/wrappers/bin PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=:/etc/localtime
 EnvironmentFile=/run/qq-gemini-control/network
 LoadCredential=config:/run/agenix/qqCodexAllowlist
 LoadCredential=napcat:/run/qq-codex-auth/token

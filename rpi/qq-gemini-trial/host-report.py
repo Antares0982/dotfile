@@ -3,14 +3,15 @@
 import json
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 trial, pid_file, current_pid = sys.argv[1:]
 directory = Path(trial)
 report = directory / "trial-report.json"
 data = json.loads(report.read_text())
-start = data["started"][:19].replace("T", " ")
-end = data["restored"][:19].replace("T", " ")
+start = "@" + str(int(datetime.fromisoformat(data["started"]).timestamp()))
+end = "@" + str(int(datetime.fromisoformat(data["restored"]).timestamp()) + 1)
 journal = subprocess.check_output(
     [
         "journalctl",
