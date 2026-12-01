@@ -1,0 +1,28 @@
+[Unit]
+Description=Gemini QQ group chat trial (24 hours from readiness)
+After=network-online.target napcat.service qq-codex-auth.service simple-moderation.service
+Wants=napcat.service simple-moderation.service
+ConditionPathExists=/run/qq-gemini-control/armed
+
+[Service]
+Type=notify
+DynamicUser=yes
+StateDirectory=qq-gemini-data
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/qq-gemini-trial/app
+Environment=PATH=/run/current-system/sw/bin:/run/wrappers/bin PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=Asia/Shanghai
+EnvironmentFile=/run/qq-gemini-control/network
+LoadCredential=config:/run/agenix/qqCodexAllowlist
+LoadCredential=napcat:/run/qq-codex-auth/token
+LoadCredential=openai:/run/agenix/openaiPersonalApiKey
+LoadCredential=gemini:/run/qq-gemini-keys/gemini
+LoadCredential=deepseek:/run/qq-gemini-keys/deepseek
+ExecStartPre=+/run/current-system/sw/bin/bash /run/qq-gemini-control/switch.sh isolate
+ExecStart=/var/lib/qq-gemini-trial/app/.venv/bin/python -m qq_agent
+ExecStartPost=+/run/current-system/sw/bin/bash /run/qq-gemini-control/switch.sh ready
+ExecStopPost=+/run/current-system/sw/bin/systemctl start --no-block qq-gemini-restore.service
+Restart=no
+RuntimeMaxSec=24h
+TimeoutStartSec=90
+TimeoutStopSec=25
+UMask=0077
