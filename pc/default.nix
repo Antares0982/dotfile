@@ -30,6 +30,7 @@
     ./nvidia.nix
     ./openlist.nix
     ./packages.nix
+    ./qbittorrent.nix
     ./qq.nix
     ./rust.nix
     ./samba.nix

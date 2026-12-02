@@ -45,7 +45,7 @@ in
     openssl
     perf
     pyright
-    qbittorrent
+    config.antares.desktop.qbittorrentPackage
     renewal
     ruff
     shfmt

@@ -52,22 +52,6 @@ TRAY = {
 }
 
 
-def proxy_settings(port):
-    return {
-        "Network": {
-            r"Proxy\Type": "SOCKS5",
-            r"Proxy\IP": "127.0.0.1",
-            r"Proxy\Port": str(port),
-            r"Proxy\AuthEnabled": "false",
-            r"Proxy\HostnameLookupEnabled": "true",
-            r"Proxy\Profiles\BitTorrent": "true",
-            r"Proxy\Profiles\Misc": "false",
-            r"Proxy\Profiles\RSS": "false",
-        },
-        "BitTorrent": {r"Session\ProxyPeerConnections": "true"},
-    }
-
-
 def parse_config(text):
     parser = configparser.ConfigParser(interpolation=None)
     parser.optionxform = str
@@ -107,7 +91,7 @@ def write_atomic(path, text):
             Path(temp.name).unlink(missing_ok=True)
 
 
-def save_config(path, port=0, restore_only=False):
+def save_config(path, direct=False, restore_only=False):
     state = path.with_suffix(".mihomo-proxy.json")
     if restore_only and not state.exists():
         return
@@ -117,18 +101,14 @@ def save_config(path, port=0, restore_only=False):
         fcntl.flock(lock, fcntl.LOCK_EX)
         text = path.read_text() if path.exists() else ""
         settings = {} if restore_only else TRAY.copy()
-        if port:
-            proxy = proxy_settings(port)
+        if direct:
             if not state.exists():
                 old = parse_config(text)
-                previous = {
-                    section: {
-                        key: old.get(section, key, fallback=None) for key in entries
-                    }
-                    for section, entries in proxy.items()
-                }
+                previous = {"Network": {r"Proxy\Type": old.get("Network", r"Proxy\Type", fallback=None)}}
                 write_atomic(state, json.dumps(previous))
-            settings.update(proxy)
+            # Earlier generations saved all SOCKS5 settings. Restore those first.
+            settings.update(json.loads(state.read_text()))
+            settings["Network"][r"Proxy\Type"] = "None"
         elif state.exists():
             settings.update(json.loads(state.read_text()))
         updated = configure(text, settings)
@@ -137,7 +117,7 @@ def save_config(path, port=0, restore_only=False):
             if path.exists() and not backup.exists():
                 shutil.copy2(path, backup)
             write_atomic(path, updated)
-        if not port:
+        if not direct:
             state.unlink(missing_ok=True)
     finally:
         os.close(lock)
@@ -148,9 +128,8 @@ def main():
         return
     config_home = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
     path = config_home / "qBittorrent/qBittorrent.conf"
-    port = int(os.environ.get("QBIT_DIRECT_PORT", 0))
-    if sys.argv[1:] == ["--set-proxy"]:
-        save_config(path, port)
+    if sys.argv[1:] == ["--set-direct"]:
+        save_config(path, direct=True)
         return
     if sys.argv[1:] == ["--restore-proxy"]:
         save_config(path, restore_only=True)
@@ -162,7 +141,7 @@ def main():
         time.sleep(0.2)
     if running():
         return
-    save_config(path, port)
+    save_config(path, direct=os.environ.get("QBIT_DIRECT") == "1")
     os.execl("@qbittorrent@", "qbittorrent", "--no-splash")
 
 

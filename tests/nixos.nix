@@ -10,6 +10,9 @@
       && c.services.mihomo.tunMode
       && c.services.resolved.enable
       && c.systemd.services ? mihomo-guard
+      && c.systemd.services ? qbittorrent-routes
+      &&
+        c.home-manager.users.antares.systemd.user.services.qbittorrent.Service.Slice == "qbittorrent.slice"
       && c.antares.mihomo.settings.tun.enable
       && c.systemd.services.mihomo.serviceConfig.DynamicUser
       && c.age.secrets.mihomoSubscription.mode == "0400"
@@ -33,6 +36,7 @@
       c:
       c.services.mihomo.enable
       && !c.services.mihomo.tunMode
+      && !(c.systemd.services ? qbittorrent-routes)
       && !(c.systemd.services ? mihomo-guard)
       && !(c.environment.etc ? "opt/chrome/policies/managed/mihomo.json")
       && !c.services.resolved.enable;
@@ -251,6 +255,7 @@
     check =
       c:
       !c.programs.niri.enable
+      && !(c.systemd.services ? qbittorrent-routes)
       && !(c.home-manager.users.antares.xdg.configFile ? "niri/config.kdl")
       && lib.all (name: !(builtins.hasAttr name c.home-manager.users.antares.systemd.user.services)) [
         "waybar"

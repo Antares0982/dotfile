@@ -14,12 +14,11 @@ let
     telegram = lib.getExe pkgs.telegram-desktop;
   };
   qbit = pkgs.replaceVars ../../../resource/qbittorrent-startup.py {
-    qbittorrent = "${pkgs.qbittorrent}/bin/qbittorrent";
+    qbittorrent = lib.getExe osConfig.antares.desktop.qbittorrentPackage;
     gdbus = "${pkgs.glib}/bin/gdbus";
   };
   tun = osConfig.antares.proxy.enable && osConfig.antares.proxy.insideGFW;
   qbitCommand = "${pkgs.python3}/bin/python3 ${qbit}";
-  qbitEnvironment = "QBIT_DIRECT_PORT=${toString (osConfig.antares.mihomo.port + 2)}";
   session = {
     After = [ "graphical-session.target" ];
     PartOf = [ "graphical-session.target" ];
@@ -102,14 +101,13 @@ in
       };
       qbittorrent-proxy = lib.mkIf tun {
         Unit = session // {
-          Description = "Configure the BitTorrent direct listener";
+          Description = "Manage qBittorrent’s direct network settings";
           Before = [ "qbittorrent.service" ];
         };
         Service = {
           Type = "oneshot";
           RemainAfterExit = true;
-          Environment = qbitEnvironment;
-          ExecStart = "${qbitCommand} --set-proxy";
+          ExecStart = "${qbitCommand} --set-direct";
           ExecStop = "${qbitCommand} --restore-proxy";
         };
         Install.WantedBy = [ "graphical-session.target" ];
@@ -122,7 +120,8 @@ in
         };
         Service = {
           ExecStart = qbitCommand;
-          Environment = lib.mkIf tun qbitEnvironment;
+          Slice = lib.mkIf tun "qbittorrent.slice";
+          Environment = lib.mkIf tun "QBIT_DIRECT=1";
           Restart = "on-failure";
           RestartSec = 5;
           TimeoutStopSec = 120;

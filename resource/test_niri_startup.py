@@ -207,14 +207,25 @@ def main():
             if "Other" in text:
                 assert "Other=unchanged" in updated
         path.write_text(original + "\n[Network]\nProxy\\Type=HTTP\nKeep=true\n")
-        qbit.save_config(path, 1083)
-        qbit.save_config(path, 1083)
-        assert qbit.parse_config(path.read_text())["Network"][r"Proxy\Port"] == "1083"
+        qbit.save_config(path, direct=True)
+        qbit.save_config(path, direct=True)
+        assert qbit.parse_config(path.read_text())["Network"][r"Proxy\Type"] == "None"
         path.write_text(path.read_text().replace("Keep=true", "Keep=changed"))
         qbit.save_config(path, restore_only=True)
         restored = qbit.parse_config(path.read_text())
         assert dict(restored["Network"]) == {r"Proxy\Type": "HTTP", "Keep": "changed"}
         assert r"Session\ProxyPeerConnections" not in restored["BitTorrent"]
+        # Migrate an installed SOCKS5 profile with the previous generation's backup.
+        path.with_suffix(".mihomo-proxy.json").write_text(qbit.json.dumps({
+            "Network": {r"Proxy\Type": "HTTP", r"Proxy\Port": None},
+            "BitTorrent": {r"Session\ProxyPeerConnections": None},
+        }))
+        path.write_text("[Network]\nProxy\\Type=SOCKS5\nProxy\\Port=1083\n")
+        qbit.save_config(path, direct=True)
+        migrated = qbit.parse_config(path.read_text())
+        assert dict(migrated["Network"]) == {r"Proxy\Type": "None"}
+        qbit.save_config(path, restore_only=True)
+        assert qbit.parse_config(path.read_text())["Network"][r"Proxy\Type"] == "HTTP"
         path.write_text("broken configuration")
         try:
             qbit.save_config(path)

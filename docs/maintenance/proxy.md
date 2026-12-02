@@ -296,9 +296,16 @@ table. Verify new SSH sessions, Source queries on UDP 27015 and HTTPS on
 8443 from outside while the core is stopped (`python3 scripts/check-sz-ingress.py`).
 A UDP reply first selects the physical source address using its source port;
 only replies to tracked incoming public connections pass the egress firewall. Set a timed rollback before switching. Direct queries to router
-DNS from applications are blocked on the physical interface. qBittorrent
-uses the SOCKS5 direct listener for trackers and peers. Its desktop unit
-backs up only the managed proxy keys and restores them when disabled.
+DNS from applications are blocked on the physical interface. On the PC, qBittorrent uses the physical IPv4/IPv6 default routes for peers,
+trackers and DNS, including while Mihomo is stopped. Its desktop service and
+the installed launcher use `qbittorrent.slice`. A socket-creation BPF program
+applies mark `0x5142` before source selection. Rule 72 selects the main table
+and the egress guard accepts marked local TCP/UDP. The launcher provides real
+DNS answers through AliDNS within the application’s mount namespace. The
+desktop unit backs up the managed proxy settings and restores them when disabled.
+Check the physical route with `ip -4 route get 1.1.1.1 mark 0x5142` and
+`ip -6 route get 2606:4700:4700::1111 mark 0x5142`. Compare the unmarked routes
+and inspect qBittorrent’s sockets with `sudo ss -ntupe`.
 
 Run `bash scripts/check-mihomo-guard.sh` with network namespace privileges
 and nftables on PATH to exercise the guard in isolation.
