@@ -10,7 +10,7 @@ python3Packages.buildPythonApplication rec {
   pyproject = true;
 
   src = fetchgit {
-    url = "https://projects.blender.org/lab/blender_mcp.git";
+    url = "https://github.com/davidnorden/blender_mcp.git";
     rev = "2cea8d566dde07fbac28a61d698909d69724e853";
     hash = "sha256-pYeByO4Oi5eyynsJhGVd1vBWXHvhGn+Y5LGit6Kazlw=";
   };
