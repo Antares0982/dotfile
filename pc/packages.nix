@@ -15,6 +15,7 @@ in
   environment.systemPackages = with pkgs; [
     actionlint
     android-tools
+    antigravity-cli
     aria2
     blender
     localPackages.blender-mcp
