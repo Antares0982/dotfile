@@ -116,7 +116,9 @@ in
         restartTriggers = [ config.age.secrets.l4d2-rcon.file ];
         script = ''${pkgs.coreutils}/bin/install -m 0400 -o ${gpt} "$CREDENTIALS_DIRECTORY/rcon" /run/group-chat-game/password'';
       };
+      systemd.services.group-chat-workspaces.restartTriggers = [ config.age.secrets.groupChatConfig.file ];
       systemd.services.group-chat-gateway = {
+        restartTriggers = [ config.age.secrets.groupChatConfig.file ];
         requires = [ "group-chat-napcat.service" ];
         after = [
           "group-chat-napcat.service"
@@ -126,6 +128,7 @@ in
         wants = [ "simple-moderation.service" ];
       };
       systemd.services.group-chat-gpt = {
+        restartTriggers = [ config.age.secrets.groupChatConfig.file ];
         after = [
           "codex-auth.service"
           "group-chat-game.service"
@@ -142,9 +145,11 @@ in
         serviceConfig.ExecStart = lib.mkForce "${launcher}";
       };
       systemd.services.group-chat-deepseek.restartTriggers = [
+        config.age.secrets.groupChatConfig.file
         config.age.secrets.groupChatDeepseekPersona.file
       ];
       systemd.services.group-chat-gemini.restartTriggers = [
+        config.age.secrets.groupChatConfig.file
         config.age.secrets.groupChatGeminiKey.file
         config.age.secrets.groupChatGeminiPersona.file
       ];

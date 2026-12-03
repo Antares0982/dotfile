@@ -154,11 +154,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796315471,
-        "narHash": "sha256-2Yfb0PZcuH0SR1u8YxdpHj6qCNq5Sq8jY5xv+uFp3lA=",
+        "lastModified": 1796316733,
+        "narHash": "sha256-nPW61wGsy4FnZPAVjCI5GLZVR1sH2REizctC3q1LsKU=",
         "owner": "Antares0982",
         "repo": "group-chat-agent",
-        "rev": "532bea48d6da6b34159a20532d8e637fe583eb92",
+        "rev": "79484c053c4fbe8045a1b8480d2ddefa04e4be02",
         "type": "github"
       },
       "original": {
