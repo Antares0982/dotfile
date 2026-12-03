@@ -32,6 +32,15 @@
       url = "github:Antares0982/simple-moderation";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    group-chat-agent = {
+      url = "github:Antares0982/group-chat-agent";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        pyproject-nix.follows = "pyproject-nix";
+        uv2nix.follows = "uv2nix";
+        pyproject-build-systems.follows = "pyproject-build-systems";
+      };
+    };
     qq-codex-agent = {
       url = "github:Antares0982/qq-codex-agent";
       inputs.nixpkgs.follows = "nixpkgs";

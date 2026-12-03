@@ -138,6 +138,35 @@
         "type": "github"
       }
     },
+    "group-chat-agent": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "pyproject-build-systems": [
+          "pyproject-build-systems"
+        ],
+        "pyproject-nix": [
+          "pyproject-nix"
+        ],
+        "uv2nix": [
+          "uv2nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796314954,
+        "narHash": "sha256-5DHorx+gqYHmFDwD7vDKE8W8Q2vY6MFk9i/PJQ6I8m8=",
+        "owner": "Antares0982",
+        "repo": "group-chat-agent",
+        "rev": "46fe4bb7752edc42571c2048f297c8392a42793a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Antares0982",
+        "repo": "group-chat-agent",
+        "type": "github"
+      }
+    },
     "napcat-nix": {
       "inputs": {
         "flake-utils": [
@@ -350,11 +379,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1795616306,
-        "narHash": "sha256-ITxv1PecnZROJ6HZvBJ6ZqPCuuYTnakvx1SO6o+tAfg=",
+        "lastModified": 1796314663,
+        "narHash": "sha256-gdMQs6sZhf3toeabIPSA4xQJEBTWWVW3W3V1EUzW7f4=",
         "owner": "Antares0982",
         "repo": "qq-codex-agent",
-        "rev": "297c2b0b5d798ad4fd9fe0d744c087b01e2778f1",
+        "rev": "36c424ceef371df376d8ba61d63b4af45ca89694",
         "type": "github"
       },
       "original": {
@@ -391,6 +420,7 @@
         "flake-compat": "flake-compat",
         "flake-parts": "flake-parts",
         "flake-utils": "flake-utils",
+        "group-chat-agent": "group-chat-agent",
         "napcat-nix": "napcat-nix",
         "nixos-raspberrypi": "nixos-raspberrypi",
         "nixpkgs": "nixpkgs_2",

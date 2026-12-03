@@ -41,6 +41,7 @@ in
   antares.qq.relay.enable = true;
   antares.qq.enable = true;
   antares.qq.codex.enable = true;
+  antares.qq.group.enable = true;
   antares.mihomo.dashboardOrigins = [ "http://192.168.0.3:17900" ];
   antares.mihomo.lanGateway = true;
   services.rabbitmq.enable = true;

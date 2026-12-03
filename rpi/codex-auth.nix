@@ -6,7 +6,10 @@
   ...
 }:
 let
-  enabled = config.antares.agent.enable || config.services.qq-codex-agent.enable;
+  enabled =
+    config.antares.agent.enable
+    || config.services.qq-codex-agent.enable
+    || config.services.group-chat-agent.enable;
   app = inputs.qq-codex-agent.packages.${pkgs.stdenv.hostPlatform.system}.default;
   environment = {
     http_proxy = lib.mkIf config.antares.proxy.exportEnvironment config.antares.proxy.httpUrl;

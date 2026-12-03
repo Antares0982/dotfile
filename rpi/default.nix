@@ -23,6 +23,7 @@
     ./qq-credentials.nix
     ./qq-relay.nix
     ./simple-moderation.nix
+    ./group-chat-agent.nix
     ./qq-codex-agent.nix
     ./codex-auth.nix
   ]

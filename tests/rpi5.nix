@@ -56,7 +56,7 @@
       && c.age.secrets.simpleModerationKey.mode == "0400"
       && c.systemd.services.simple-moderation.serviceConfig.DynamicUser
       && builtins.elem "deepseek-api-key:${c.age.secrets.simpleModerationKey.path}" c.systemd.services.simple-moderation.serviceConfig.LoadCredential
-      && builtins.elem "simple-moderation.service" c.systemd.services.qq-codex-agent.after
+      && builtins.elem "simple-moderation.service" c.systemd.services.group-chat-gateway.after
       && !(builtins.elem 18765 c.networking.firewall.allowedTCPPorts);
   }
   {
@@ -277,17 +277,29 @@
     check =
       c:
       !(c.systemd.services ? qq-codex-agent)
-      && !(c.age.secrets ? openaiPersonalApiKey)
+      && c.age.secrets ? openaiPersonalApiKey
+      && c.systemd.services ? group-chat-gateway
+      && c.systemd.services ? group-chat-gemini
       && c.systemd.services ? codex-auth
       && c.systemd.services ? codex-login
-      && !(c.systemd.services ? simple-moderation)
-      && !(c.age.secrets ? simpleModerationKey)
+      && c.systemd.services ? simple-moderation
+      && c.age.secrets ? simpleModerationKey
       && !(c.systemd.services ? qq-codex-auth)
       && !(c.systemd.services ? qq-codex-login)
-      && !(c.age.secrets ? qqCodexGhToken)
-      && !(c.age.secrets ? l4d2-rcon)
+      && c.age.secrets ? qqCodexGhToken
+      && c.age.secrets ? l4d2-rcon
       && c.age.secrets ? qqRelayEnv
       && c.systemd.services ? qq-napcat-relay;
+  }
+  {
+    name = "group-chat-off";
+    module.antares.qq.group.enable = lib.mkForce false;
+    check =
+      c:
+      !(c.systemd.services ? group-chat-gateway)
+      && !(c.systemd.services ? group-chat-gpt)
+      && !(c.age.secrets ? groupChatGeminiKey)
+      && c.systemd.services ? qq-codex-agent;
   }
   {
     name = "mihomo-on";

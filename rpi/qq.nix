@@ -14,6 +14,8 @@ in
     services.napcat.enable = cfg.enable && cfg.napcat.enable;
     services.qq-napcat-relay.enable = cfg.enable && cfg.relay.enable;
     services.qq-codex-agent.enable = codexSelected;
-    services.simple-moderation.enable = lib.mkDefault codexSelected;
+    services.simple-moderation.enable = lib.mkDefault (
+      codexSelected || (cfg.enable && cfg.group.enable)
+    );
   };
 }
