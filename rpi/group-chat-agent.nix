@@ -35,6 +35,7 @@ in
       age.secrets = {
         groupChatConfig.file = ../secrets/group-chat-config.age;
         groupChatGeminiKey.file = ../secrets/group-chat-gemini-key.age;
+        groupChatDeepseekPersona.file = ../secrets/group-chat-deepseek-persona.age;
         groupChatGeminiPersona.file = ../secrets/group-chat-gemini-persona.age;
         openaiPersonalApiKey.file = ../secrets/openai-personal-api-key.age;
         qqCodexGhToken.file = ../secrets/qq-codex-gh-token.age;
@@ -59,6 +60,7 @@ in
             search = secret "simpleModerationKey";
           };
           deepseek = {
+            persona = secret "groupChatDeepseekPersona";
             model = secret "simpleModerationKey";
             image = secret "openaiPersonalApiKey";
             search = secret "simpleModerationKey";
@@ -139,6 +141,9 @@ in
         };
         serviceConfig.ExecStart = lib.mkForce "${launcher}";
       };
+      systemd.services.group-chat-deepseek.restartTriggers = [
+        config.age.secrets.groupChatDeepseekPersona.file
+      ];
       systemd.services.group-chat-gemini.restartTriggers = [
         config.age.secrets.groupChatGeminiKey.file
         config.age.secrets.groupChatGeminiPersona.file
