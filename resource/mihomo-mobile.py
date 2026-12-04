@@ -5,7 +5,7 @@ import sys
 
 
 class Handler(SimpleHTTPRequestHandler):
-    extensions_map = {".yaml": "application/yaml"}
+    extensions_map = {".yaml": "application/yaml", ".js": "text/javascript"}
 
     def send_head(self):
         # Nix store timestamps survive content changes.

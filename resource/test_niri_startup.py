@@ -216,10 +216,14 @@ def main():
         assert dict(restored["Network"]) == {r"Proxy\Type": "HTTP", "Keep": "changed"}
         assert r"Session\ProxyPeerConnections" not in restored["BitTorrent"]
         # Migrate an installed SOCKS5 profile with the previous generation's backup.
-        path.with_suffix(".mihomo-proxy.json").write_text(qbit.json.dumps({
-            "Network": {r"Proxy\Type": "HTTP", r"Proxy\Port": None},
-            "BitTorrent": {r"Session\ProxyPeerConnections": None},
-        }))
+        path.with_suffix(".mihomo-proxy.json").write_text(
+            qbit.json.dumps(
+                {
+                    "Network": {r"Proxy\Type": "HTTP", r"Proxy\Port": None},
+                    "BitTorrent": {r"Session\ProxyPeerConnections": None},
+                }
+            )
+        )
         path.write_text("[Network]\nProxy\\Type=SOCKS5\nProxy\\Port=1083\n")
         qbit.save_config(path, direct=True)
         migrated = qbit.parse_config(path.read_text())

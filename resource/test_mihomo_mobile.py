@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Usage: test_mihomo_mobile.py GENERATED_YAML PC_TEMPLATE_JSON (requires PyYAML)"""
+"""Usage: test_mihomo_mobile.py GENERATED_YAML PC_TEMPLATE_JSON (requires PyYAML and Node)."""
 
 from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 import runpy
 import json
+import subprocess
 import sys
 import tempfile
 from threading import Thread
@@ -69,15 +70,74 @@ def check_override(script, public):
         17901,
     ]
     assert pc["listeners"][0]["proxy"] == "GLOBAL"
+    return policy
 
 
-def check_http(script):
+def check_script(script, policy, pc):
+    rules = pc["proxy-providers"]["subscription"]["override"]["proxy-name"]
+    provider = {"type": "http", "url": "https://example.invalid/sub"}
+
+    def apply(rate):
+        name = f"Line 2|HY|{rate}🇯🇵"
+        config = {
+            "mixed-port": 12345,
+            "tun": {"enable": False, "stack": "mixed"},
+            "proxies": [
+                {"name": name, "password": "0001"},
+                {"name": "Line 2|IPv6|1🇯🇵", "dialer-proxy": name},
+                {"name": "Line|2|backup"},
+                {"name": "Twin|1🇯🇵"},
+                {"name": "Twin|2🇯🇵"},
+            ],
+            "listeners": [{"proxy": name}],
+            "proxy-providers": {"phone": provider},
+            "rules": ["MATCH,DIRECT"],
+        }
+        runner = (
+            script.read_text()
+            + "\nprocess.stdout.write(main(JSON.parse(require('fs').readFileSync(0, 'utf8'))));"
+        )
+        result = subprocess.run(
+            ["node", "-e", runner],
+            input=json.dumps(config),
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+        return json.loads(result.stdout)
+
+    output = apply("0.3")
+    assert apply("0.6") == output
+    assert {k: output[k] for k in policy} == policy | {
+        "tun": policy["tun"] | {"stack": "mixed"}
+    }
+    assert output.keys() == policy.keys() | {
+        "proxies",
+        "proxy-providers",
+        "mixed-port",
+        "listeners",
+    }
+    assert output["mixed-port"] == 12345
+    assert output["proxies"] == [
+        {"name": "Line 2|HY🇯🇵", "password": "0001"},
+        {"name": "Line 2|IPv6🇯🇵", "dialer-proxy": "Line 2|HY🇯🇵"},
+        {"name": "Line|2|backup"},
+        {"name": "Twin|1🇯🇵"},
+        {"name": "Twin|2🇯🇵"},
+    ]
+    assert output["listeners"] == [{"proxy": "Line 2|HY🇯🇵"}]
+    assert output["proxy-providers"] == {
+        "phone": provider | {"override": {"proxy-name": rules}}
+    }
+
+
+def check_http(script, content_type):
     handler = runpy.run_path(str(Path(__file__).with_name("mihomo-mobile.py")))[
         "Handler"
     ]
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        served = root / "clashmi-pc-routing.yaml"
+        served = root / script.name
         served.symlink_to(script.resolve())
         with ThreadingHTTPServer(
             ("127.0.0.1", 0), partial(handler, directory=tmp)
@@ -88,7 +148,7 @@ def check_http(script):
                 url = f"http://127.0.0.1:{server.server_port}"
                 client = build_opener(ProxyHandler({}))
                 request = Request(
-                    url + "/clashmi-pc-routing.yaml",
+                    url + "/" + script.name,
                     headers={
                         "If-Modified-Since": "Thu, 01 Jan 2099 00:00:00 GMT",
                     },
@@ -96,7 +156,7 @@ def check_http(script):
                 with client.open(request, timeout=5) as response:
                     assert response.status == 200
                     assert response.headers["Cache-Control"] == "no-store"
-                    assert response.headers["Content-Type"] == "application/yaml"
+                    assert response.headers["Content-Type"] == content_type
                     assert response.read() == script.read_bytes()
                 with client.open(
                     Request(request.full_url, method="HEAD"), timeout=5
@@ -119,8 +179,11 @@ def check_http(script):
 
 if __name__ == "__main__":
     script, public = map(Path, sys.argv[1:3])
-    check_override(script, public)
-    check_http(script)
+    policy = check_override(script, public)
+    js = script.with_suffix(".js")
+    check_script(js, policy, json.loads(public.read_text()))
+    check_http(script, "application/yaml")
+    check_http(js, "text/javascript")
     print(
-        "PASS: shared YAML policy, node-source independence, HTTP freshness and file isolation"
+        "PASS: shared routing and node names, subscription independence, HTTP freshness and file isolation"
     )

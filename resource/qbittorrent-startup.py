@@ -104,7 +104,11 @@ def save_config(path, direct=False, restore_only=False):
         if direct:
             if not state.exists():
                 old = parse_config(text)
-                previous = {"Network": {r"Proxy\Type": old.get("Network", r"Proxy\Type", fallback=None)}}
+                previous = {
+                    "Network": {
+                        r"Proxy\Type": old.get("Network", r"Proxy\Type", fallback=None)
+                    }
+                }
                 write_atomic(state, json.dumps(previous))
             # Earlier generations saved all SOCKS5 settings. Restore those first.
             settings.update(json.loads(state.read_text()))

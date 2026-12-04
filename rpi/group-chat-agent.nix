@@ -116,7 +116,9 @@ in
         restartTriggers = [ config.age.secrets.l4d2-rcon.file ];
         script = ''${pkgs.coreutils}/bin/install -m 0400 -o ${gpt} "$CREDENTIALS_DIRECTORY/rcon" /run/group-chat-game/password'';
       };
-      systemd.services.group-chat-workspaces.restartTriggers = [ config.age.secrets.groupChatConfig.file ];
+      systemd.services.group-chat-workspaces.restartTriggers = [
+        config.age.secrets.groupChatConfig.file
+      ];
       systemd.services.group-chat-gateway = {
         restartTriggers = [ config.age.secrets.groupChatConfig.file ];
         requires = [ "group-chat-napcat.service" ];

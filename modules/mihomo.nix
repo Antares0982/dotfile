@@ -28,7 +28,7 @@ let
   );
   template = pkgs.writeText "mihomo-base.json" (builtins.toJSON settings);
   mobile = cfg.mobileRules;
-  mobilePolicy = (pkgs.formats.yaml { }).generate "clashmi-pc-routing.yaml" (
+  mobilePolicy =
     cfg.policy
     // lib.optionalAttrs (settings ? ipv6) { inherit (settings) ipv6; }
     // {
@@ -39,14 +39,15 @@ let
         rules
         ;
       tun.enable = true;
-    }
-  );
-  mobileRoot = pkgs.linkFarm "mihomo-mobile-rules" [
-    {
-      name = "clashmi-pc-routing.yaml";
-      path = mobilePolicy;
-    }
-  ];
+    };
+  mobileRoot = pkgs.linkFarm "mihomo-mobile-rules" {
+    "clashmi-pc-routing.yaml" = (pkgs.formats.yaml { }).generate "clashmi-pc-routing.yaml" mobilePolicy;
+    "clashmi-pc-routing.js" = pkgs.writeText "clashmi-pc-routing.js" ''
+      const policy = ${builtins.toJSON mobilePolicy};
+      const renameRules = ${builtins.toJSON settings.proxy-providers.subscription.override.proxy-name};
+      ${builtins.readFile ../resource/mihomo-mobile.js}
+    '';
+  };
 in
 {
   imports = [

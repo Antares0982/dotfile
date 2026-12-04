@@ -71,7 +71,7 @@ subscription updates retain that choice.
 without a region filter. Every service group and GLOBAL can select it. For
 YouTube through Hong Kong, select a Hong Kong node in `全部节点`, then set
 `YouTube → 全部节点` in the Web UI or TUI. Other service defaults stay unchanged.
-All groups using `全部节点` share its selected node. The mobile YAML includes
+All groups using `全部节点` share its selected node. The mobile override includes
 this selector; update the remote override and reconnect after switching PC.
 
 Subscriptions update hourly, rules daily. Downloads bootstrap subscriptions
@@ -80,6 +80,13 @@ connections. There is no automatic bandwidth-based selection timer.
 The API credential persists under `/var/lib/mihomo-config`; node/provider
 caches and selections use the native service's private state directory.
 Disabling the feature preserves persistent files, including retired proxy data.
+
+The subscription provider removes the traffic multiplier immediately before
+the country flag, for example `Tokyo|HY|0.6🇯🇵` becomes `Tokyo|HY🇯🇵`.
+The rule also handles the subscription's `|Onidel0.6🇦🇺` spelling. Protocols,
+IPv6 labels and flags remain part of the saved name. On the first switch,
+reselect any node previously saved with a multiplier in each affected selector.
+Later changes to the multiplier preserve that selection.
 
 On MacBook the launchd supervisor owns the utun descriptor, routes, system
 DNS and PF anchor. The core runs as the dedicated `_mihomo` account, using
@@ -319,26 +326,25 @@ state.
 ## Clash Mi on Android
 
 PC enables `antares.mihomo.mobileRules` and serves
-`http://192.168.0.2:18080/clashmi-pc-routing.yaml`. Only home-LAN IPv4 clients can
-connect. The document root contains this public YAML override only, without
-subscription credentials, nodes or the control API secret.
+`http://192.168.0.2:18080/clashmi-pc-routing.js` to home-LAN IPv4 clients.
+The public script combines the PC routing policy and subscription naming rule.
+The existing `clashmi-pc-routing.yaml` URL continues to serve the routing policy
+for clients still using the YAML override.
 
 In Clash Mi, keep the normal Clash-format node subscription. Create a new remote
-override using this URL and type `yaml`; name it `PC 分流`. Set its update
-interval to one hour and appended built-in override to `内置－不覆写`. Edit the
-node subscription and select this new override as its core override. Keep Rule
-mode and Android TUN enabled, update once and reconnect. Retire the previous JS
-override after binding the YAML version; the old `.js` URL is no longer served.
-This URL belongs in the remote override field, not an individual rule provider.
+override using the JS URL and type `js`. Set its update interval to one hour
+and appended built-in override to `内置－不覆写`. Bind it to the node subscription
+as the core override, update at home and reconnect. Reselect the desired node
+once under its new name. This also applies when migrating from the YAML override.
 
 The phone keeps its own nodes, subscription updates, ports and control API.
 The override uses the PC's effective DNS, IPv6 and routing rules, including
 the `cn` resolver policy and final `MATCH,REJECT`.
 It also enables TUN on Android.
 Proxy groups and rule providers come from `antares.mihomo.policy`.
-Regional groups use native `include-all`
-and filters to discover the phone's nodes, so no subscription-name adaptation
-or JavaScript is required.
+Regional groups use native `include-all` and filters to discover the phone's
+nodes. The JS override renames inline nodes locally and applies the same name
+rule to the phone's proxy providers.
 Old subscription policy groups and rules are replaced rather than retained.
 Select `Telegram → SG`, `其他 → JP`, and `国内 → DIRECT` in the phone dashboard.
 Each device stores its own selections; PC Web UI changes do not synchronize.
@@ -355,7 +361,7 @@ Keep Linux interface settings, nftables and Chrome policies on the PC.
 Clash Mi manages Android VPN routing and app selection. Keep credentials,
 node subscriptions and control listeners private to each device.
 
-Switching the PC publishes the generated YAML at the existing LAN URL.
+Switching the PC publishes both generated overrides at their LAN URLs.
 On the phone, update the bound remote override and reconnect to apply it.
 Rule-provider datasets refresh independently each day. The service sends
 fresh content even when a client caches the normalized Nix store timestamp.
@@ -367,8 +373,8 @@ the app at home to trigger an overdue update; reconnect to apply it. Off-LAN
 or while PC is asleep, failed downloads preserve the last downloaded file.
 See the [upstream implementation](https://github.com/KaringX/clashmi/blob/main/lib/app/modules/profile_patch_manager.dart).
 
-Validate a generated override against the public `mihomo-base.json` template
-passed to `mihomo-config.service` with
-`python3 resource/test_mihomo_mobile.py GENERATED_YAML PC_TEMPLATE_JSON` (with PyYAML), and run
+Validate both files in the generated override directory against the public
+`mihomo-base.json` template passed to `mihomo-config.service` with
+`python3 resource/test_mihomo_mobile.py GENERATED_YAML PC_TEMPLATE_JSON` (with PyYAML and Node), and run
 `bash scripts/check-configs.sh nixos rpi5`. After switching, fetch the URL from
 another LAN device and run the normal live proxy check.
